@@ -1,4 +1,5 @@
 import express from 'express';
+import os from 'os';
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -12,10 +13,26 @@ app.get('/', (_req, res) => {
 });
 
 app.get('/health', (_req, res) => {
+  const memory = process.memoryUsage();
+  const cpu = process.cpuUsage();
+  
   res.json({
     status: 'ok',
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),
+    memory: {
+      rss: memory.rss,
+      heapTotal: memory.heapTotal,
+      heapUsed: memory.heapUsed,
+      external: memory.external,
+      totalSystemMemory: os.totalmem(),
+      freeSystemMemory: os.freemem(),
+    },
+    cpu: {
+      user: cpu.user,
+      system: cpu.system,
+    },
+    loadavg: os.loadavg(),
   });
 });
 
